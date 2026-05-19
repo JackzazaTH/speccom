@@ -81,11 +81,11 @@ export const Select: React.FC<SelectProps> = ({ value, onValueChange, children }
 
   return (
     <div className="relative w-full" ref={ref}>
-      <button type="button" className="border rounded-xl px-3 py-2 w-full text-left" onClick={() => setOpen(o => !o)}>
+      <button type="button" className="border border-slate-200/80 bg-white/85 rounded-xl px-3 py-2 w-full text-left focus:ring-2 focus:ring-indigo-200" onClick={() => setOpen(o => !o)}>
         {display}
       </button>
       {open && (
-        <div className="absolute z-50 mt-1 w-full bg-white border rounded-xl max-h-56 overflow-auto shadow">
+        <div className="absolute z-50 mt-1 w-full bg-white/95 backdrop-blur border border-slate-200 rounded-xl max-h-56 overflow-auto shadow-xl">
           {renderDropdown(children)}
         </div>
       )}
@@ -112,7 +112,7 @@ export const SelectItem: React.FC<SelectItemProps> = ({ value, onSelect, childre
   <div
     role="option"
     tabIndex={0}
-    className="px-3 py-2 hover:bg-slate-100 cursor-pointer"
+    className="px-3 py-2 hover:bg-indigo-50 cursor-pointer"
     onClick={() => onSelect?.(value)}
     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onSelect?.(value) }}
   >

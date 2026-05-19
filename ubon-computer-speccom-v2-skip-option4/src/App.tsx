@@ -900,6 +900,9 @@ export default function App(){
   const baseTotal = Object.values(build.base).reduce((s,p)=>s+(p?.price||0),0);
   const addonTotal = build.addons.reduce((s,a)=>s+a.product.price*a.qty,0);
   const grandTotal = baseTotal + addonTotal;
+  const selectedBaseCount = BASE_CATEGORIES.filter((cat) => !!build.base[cat]).length;
+  const requiredDone = required.filter((cat) => !!build.base[cat]).length;
+  const compatibility = checkCompatibility(build.base);
 
   const socketOptions = useMemo(()=>Array.from(new Set(inventory.map(p=>p.attributes?.socket).filter(Boolean))), [inventory]) as string[];
   const ramTypeOptions = useMemo(()=>Array.from(new Set(inventory.map(p=>p.attributes?.ramType).filter(Boolean))), [inventory]) as string[];
@@ -914,16 +917,16 @@ export default function App(){
   }, [build.base, smartSync]);
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto">
+    <div className="min-h-screen p-4 md:p-8 max-w-7xl mx-auto bg-[radial-gradient(circle_at_top_left,_#eef2ff_0%,_#f8fafc_35%,_#f8fafc_100%)]">
       {/* Modern header */}
-      <div className="rounded-2xl p-5 mb-3 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-700 text-white shadow">
+      <div className="rounded-3xl p-6 mb-4 bg-gradient-to-r from-indigo-700 via-violet-700 to-fuchsia-700 text-white shadow-xl shadow-indigo-300/40 border border-white/20">
         <motion.h1 initial={{opacity:0, y:-8}} animate={{opacity:1, y:0}} transition={{duration:0.2}} className="text-2xl md:text-3xl font-bold tracking-tight">
           Ubon Computer Spec V.3.1
         </motion.h1>
         <div className="text-slate-300 text-sm mt-1">ระบบจัดสเปคคอมพิวเตอร์ อุบลคอมพิวเตอร์</div>
       </div>
 
-      <div className="mb-5 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+      <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-3 bg-white/70 backdrop-blur rounded-2xl p-3 border border-white/70 shadow-sm">
         <div className="text-sm text-slate-600">กด <span className="px-2 py-1 rounded bg-slate-200 font-mono">Ctrl/⌘</span> + <span className="px-2 py-1 rounded bg-slate-200 font-mono">K</span> เพื่อค้นหาอย่างรวดเร็ว</div>
         <div className="flex items-center gap-2">
           <Button variant="secondary" onClick={resetSpec}>รีเซ็ตสเปค</Button>
@@ -932,13 +935,43 @@ export default function App(){
       </div>
 
       <Tabs defaultValue="builder" className="space-y-4">
-        <TabsList>
+        <TabsList className="grid w-full grid-cols-3 md:w-auto">
           <TabsTrigger value="builder">จัดสเปค</TabsTrigger>
           <TabsTrigger value="inventory">คลังสินค้า</TabsTrigger>
           <TabsTrigger value="summary">สรุปผล</TabsTrigger>
         </TabsList>
 
         <TabsContent value="builder" className="space-y-4">
+          <div className="grid gap-3 md:grid-cols-3">
+            <Card className="shadow-sm md:col-span-2">
+              <CardHeader className="pb-3"><CardTitle>ภาพรวมการจัดสเปค</CardTitle></CardHeader>
+              <CardContent className="space-y-3">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
+                  <div className="rounded-xl bg-slate-50 p-3"><div className="text-slate-500">เลือกแล้ว</div><div className="text-xl font-semibold">{selectedBaseCount}/8</div></div>
+                  <div className="rounded-xl bg-slate-50 p-3"><div className="text-slate-500">หมวดจำเป็น</div><div className="text-xl font-semibold">{requiredDone}/{required.length}</div></div>
+                  <div className="rounded-xl bg-slate-50 p-3"><div className="text-slate-500">Add-ons</div><div className="text-xl font-semibold">{build.addons.length}</div></div>
+                  <div className="rounded-xl bg-slate-50 p-3"><div className="text-slate-500">ยอดรวมเบื้องต้น</div><div className="text-lg font-semibold">{baht(grandTotal)}</div></div>
+                </div>
+                <div>
+                  <div className="mb-1 text-xs text-slate-500">ความครบถ้วนหมวดจำเป็น</div>
+                  <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
+                    <div className="h-full bg-emerald-500 transition-all" style={{ width: `${required.length ? (requiredDone / required.length) * 100 : 100}%` }} />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="shadow-sm">
+              <CardHeader className="pb-3"><CardTitle>สถานะความเข้ากันได้</CardTitle></CardHeader>
+              <CardContent className="space-y-2">
+                <Badge className={compatibility.level === "error" ? "bg-red-600 hover:bg-red-600" : compatibility.level === "warn" ? "bg-amber-500 hover:bg-amber-500" : "bg-emerald-600 hover:bg-emerald-600"}>
+                  {compatibility.level === "ok" ? "พร้อมใช้งาน" : compatibility.level === "warn" ? "ควรตรวจสอบ" : "ไม่เข้ากัน"}
+                </Badge>
+                <div className="text-xs text-slate-600">
+                  {compatibility.notes.length ? compatibility.notes[compatibility.notes.length - 1].msg : "ยังไม่มีข้อมูลพอสำหรับตรวจสอบ"}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
           {/* Builder settings */}
           <Card className="shadow-sm">
             <CardHeader><CardTitle>การตั้งค่า Builder</CardTitle></CardHeader>

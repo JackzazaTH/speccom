@@ -900,6 +900,9 @@ export default function App(){
   const baseTotal = Object.values(build.base).reduce((s,p)=>s+(p?.price||0),0);
   const addonTotal = build.addons.reduce((s,a)=>s+a.product.price*a.qty,0);
   const grandTotal = baseTotal + addonTotal;
+  const selectedBaseCount = BASE_CATEGORIES.filter((cat) => !!build.base[cat]).length;
+  const requiredDone = required.filter((cat) => !!build.base[cat]).length;
+  const compatibility = checkCompatibility(build.base);
 
   const socketOptions = useMemo(()=>Array.from(new Set(inventory.map(p=>p.attributes?.socket).filter(Boolean))), [inventory]) as string[];
   const ramTypeOptions = useMemo(()=>Array.from(new Set(inventory.map(p=>p.attributes?.ramType).filter(Boolean))), [inventory]) as string[];
@@ -932,13 +935,43 @@ export default function App(){
       </div>
 
       <Tabs defaultValue="builder" className="space-y-4">
-        <TabsList>
+        <TabsList className="grid w-full grid-cols-3 md:w-auto">
           <TabsTrigger value="builder">จัดสเปค</TabsTrigger>
           <TabsTrigger value="inventory">คลังสินค้า</TabsTrigger>
           <TabsTrigger value="summary">สรุปผล</TabsTrigger>
         </TabsList>
 
         <TabsContent value="builder" className="space-y-4">
+          <div className="grid gap-3 md:grid-cols-3">
+            <Card className="shadow-sm md:col-span-2">
+              <CardHeader className="pb-3"><CardTitle>ภาพรวมการจัดสเปค</CardTitle></CardHeader>
+              <CardContent className="space-y-3">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
+                  <div className="rounded-xl bg-slate-50 p-3"><div className="text-slate-500">เลือกแล้ว</div><div className="text-xl font-semibold">{selectedBaseCount}/8</div></div>
+                  <div className="rounded-xl bg-slate-50 p-3"><div className="text-slate-500">หมวดจำเป็น</div><div className="text-xl font-semibold">{requiredDone}/{required.length}</div></div>
+                  <div className="rounded-xl bg-slate-50 p-3"><div className="text-slate-500">Add-ons</div><div className="text-xl font-semibold">{build.addons.length}</div></div>
+                  <div className="rounded-xl bg-slate-50 p-3"><div className="text-slate-500">ยอดรวมเบื้องต้น</div><div className="text-lg font-semibold">{baht(grandTotal)}</div></div>
+                </div>
+                <div>
+                  <div className="mb-1 text-xs text-slate-500">ความครบถ้วนหมวดจำเป็น</div>
+                  <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
+                    <div className="h-full bg-emerald-500 transition-all" style={{ width: `${required.length ? (requiredDone / required.length) * 100 : 100}%` }} />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="shadow-sm">
+              <CardHeader className="pb-3"><CardTitle>สถานะความเข้ากันได้</CardTitle></CardHeader>
+              <CardContent className="space-y-2">
+                <Badge className={compatibility.level === "error" ? "bg-red-600 hover:bg-red-600" : compatibility.level === "warn" ? "bg-amber-500 hover:bg-amber-500" : "bg-emerald-600 hover:bg-emerald-600"}>
+                  {compatibility.level === "ok" ? "พร้อมใช้งาน" : compatibility.level === "warn" ? "ควรตรวจสอบ" : "ไม่เข้ากัน"}
+                </Badge>
+                <div className="text-xs text-slate-600">
+                  {compatibility.notes.length ? compatibility.notes[compatibility.notes.length - 1].msg : "ยังไม่มีข้อมูลพอสำหรับตรวจสอบ"}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
           {/* Builder settings */}
           <Card className="shadow-sm">
             <CardHeader><CardTitle>การตั้งค่า Builder</CardTitle></CardHeader>

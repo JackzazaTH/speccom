@@ -917,16 +917,16 @@ export default function App(){
   }, [build.base, smartSync]);
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto">
+    <div className="min-h-screen p-4 md:p-8 max-w-7xl mx-auto bg-[radial-gradient(circle_at_top_left,_#eef2ff_0%,_#f8fafc_35%,_#f8fafc_100%)]">
       {/* Modern header */}
-      <div className="rounded-2xl p-5 mb-3 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-700 text-white shadow">
+      <div className="rounded-3xl p-6 mb-4 bg-gradient-to-r from-indigo-700 via-violet-700 to-fuchsia-700 text-white shadow-xl shadow-indigo-300/40 border border-white/20">
         <motion.h1 initial={{opacity:0, y:-8}} animate={{opacity:1, y:0}} transition={{duration:0.2}} className="text-2xl md:text-3xl font-bold tracking-tight">
           Ubon Computer Spec V.3.1
         </motion.h1>
         <div className="text-slate-300 text-sm mt-1">ระบบจัดสเปคคอมพิวเตอร์ อุบลคอมพิวเตอร์</div>
       </div>
 
-      <div className="mb-5 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+      <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-3 bg-white/70 backdrop-blur rounded-2xl p-3 border border-white/70 shadow-sm">
         <div className="text-sm text-slate-600">กด <span className="px-2 py-1 rounded bg-slate-200 font-mono">Ctrl/⌘</span> + <span className="px-2 py-1 rounded bg-slate-200 font-mono">K</span> เพื่อค้นหาอย่างรวดเร็ว</div>
         <div className="flex items-center gap-2">
           <Button variant="secondary" onClick={resetSpec}>รีเซ็ตสเปค</Button>
